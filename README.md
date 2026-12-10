@@ -41,12 +41,12 @@ CSVI는 단순한 CSV 뷰어가 아닌, 데이터 분석 전 단계에서 활용
 | 영역 | 기술 |
 |---|---|
 | Frontend | Next.js (App Router) |
-| Language | JavaScript |
+| Language | TypeScript / C |
 | Styling | CSS |
 | Backend | Next.js Route Handlers |
 | Analysis Engine | C |
 | Communication | CLI + JSON |
-| Visualization | Chart.js |
+| Visualization | Ant Design 표·통계 카드·비율 막대 |
 | Version Control | Git / GitHub |
 
 ## 4. Project Architecture
@@ -114,30 +114,44 @@ CSVI
 
 ## 6. Installation & Usage
 
-> 현재 개발 및 배포 방식은 구현 단계에서 구체화할 예정입니다.
-
-기본적으로 CSVI는 사용자의 로컬 환경에서 실행하는 것을 목표로 합니다.
-
-예상 실행 흐름:
+로컬 환경에서 C11 컴파일러(Clang/GCC), Make, Node.js 24 LTS, npm을 사용합니다.
+Python 3는 엔진 회귀 테스트에 필요합니다.
 
 ```bash
-# Clone repository
-git clone <repository-url>
-
-# Move to project directory
-cd csvi
-
-# Install web dependencies
+git clone https://github.com/Leben4164/CSVI.git
+cd CSVI
+make -C engine
 cd web/csvi
-npm install
-
-# Start development server
+npm ci
 npm run dev
 ```
 
-이후 브라우저에서 `http://localhost:3000`에 접속하여 웹 애플리케이션을 사용할 수 있도록 개발할 예정입니다.
+브라우저에서 `http://localhost:3000`을 열고 CSV 파일을 업로드하면 행·열 수,
+열 타입, 결측 비율 막대, 중복 행, 숫자 통계와 문제 행 위치가 표시됩니다.
+`tests/normal.csv`, `tests/missing_values.csv`, `tests/duplicates.csv`로 확인할 수 있습니다.
 
-C 분석 엔진의 빌드 및 실행 방법은 `engine/`의 Makefile과 별도 문서를 통해 안내할 예정입니다.
+웹 서버는 기본적으로 `engine/build/csvi`를 실행합니다. 다른 경로에 빌드했다면
+서버 환경변수 `CSVI_ENGINE_PATH`에 실행 파일의 절대 경로를 지정합니다.
+서버 시작 디렉터리는 `web/csvi`를 기준으로 합니다. C 엔진이 같은 서버에 있어야 하며,
+정적 파일 호스팅만으로는 실행되지 않습니다.
+
+지원 입력: 첫 행에 열 이름이 있는 UTF-8 CSV(쉼표 구분), 최대 200MB·헤더 포함 100만 셀.
+따옴표 안 쉼표/개행을 지원합니다. 혼합 타입 열은 문자열로 처리합니다.
+전체 규칙과 제한은 [engine/README.md](engine/README.md)를 확인하세요.
+
+```bash
+# 저장소 루트
+make -C engine test json-test integration-test sanitize
+cd web/csvi
+npm test
+npm run lint
+npm run build
+npm start
+```
+
+API/CLI 오류도 v1.1 JSON으로 반환하며 원본 업로드는 요청 종료 시 임시 디렉터리에서 삭제됩니다.
+분석 시간이 30초를 넘으면 시간 초과 오류를 표시합니다.
+현재 시각화는 결측 비율 막대와 통계 표이며, 분포 히스토그램·이상값 탐지는 아직 구현하지 않았습니다.
 
 ## 7. Contribution & Collaboration
 

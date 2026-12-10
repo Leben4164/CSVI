@@ -6,12 +6,13 @@ import logoImage from "../../assets/logo.png"
 export default function Home() {
   return (
     <div>
-      <center>
+      <main style={{ textAlign: "center" }}>
         <p>　</p>
         <p>　</p>
         <Image
           src={logoImage}
-          alt="logo image"
+          alt="CSVI"
+          style={{ maxWidth: "100%", height: "auto" }}
           width={400}
           height={300}
         />
@@ -21,7 +22,7 @@ export default function Home() {
       <Suspense fallback={<div></div>}>
         <CSVInput/>
         </Suspense>
-      </center>
+      </main>
     </div>
   );
 }

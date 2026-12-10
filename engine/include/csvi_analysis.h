@@ -50,6 +50,8 @@ typedef enum {
 } CsviStatus;
 
 bool csvi_is_missing(const char *value);
+/* C 로케일의 유한한 10진수만 허용합니다. */
+bool csvi_parse_number(const char *value, CsviType type, double *number);
 
 /* 호출자가 열 수만큼 결과 공간을 제공합니다. 할당·입력 변경은 없습니다.
    CSVI_OK일 때만 결과를 사용합니다. 숫자 변환은 C 로케일 기준입니다.
