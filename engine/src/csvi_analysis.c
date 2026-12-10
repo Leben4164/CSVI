@@ -20,8 +20,9 @@ bool csvi_is_missing(const char *value)
 }
 
 /* 10진수 문법만 허용합니다. strtod만 쓰면 16진수·nan·inf도 허용됩니다. */
-static bool parse_number(const char *s, CsviType type, double *number)
+bool csvi_parse_number(const char *s, CsviType type, double *number)
 {
+    if (!s || !number || (type != CSVI_INTEGER && type != CSVI_FLOAT)) return false;
     while (space(*s)) ++s;
     const char *start = s;
     if (*s == '+' || *s == '-') ++s;
@@ -62,8 +63,49 @@ static bool rows_equal(const CsviTable *table, size_t a, size_t b)
     return true;
 }
 
-CsviStatus csvi_analyze(const CsviTable *table, CsviSummary *summary,
-                       CsviColumnAnalysis *columns, size_t capacity)
+/* 셀 경계를 포함한 해시. 결측값 표현은 rows_equal과 동일하게 정규화합니다. */
+static uint64_t row_hash(const CsviTable *table, size_t row)
+{
+    uint64_t hash = UINT64_C(14695981039346656037);
+    for (size_t c = 0; c < table->column_count; ++c) {
+        const unsigned char *p = (const unsigned char *)table->cells[row * table->column_count + c];
+        if (!csvi_is_missing((const char *)p))
+            while (*p) { hash ^= *p++; hash *= UINT64_C(1099511628211); }
+        hash ^= 0xff;
+        hash *= UINT64_C(1099511628211);
+    }
+    return hash;
+}
+
+/* 충돌 시 실제 셀을 비교하므로 해시가 같아도 다른 행을 중복으로 세지 않습니다. */
+static CsviStatus duplicates(const CsviTable *table, CsviSummary *summary, unsigned char *flags)
+{
+    size_t rows = table->row_count;
+    if (!rows) return CSVI_OK;
+    if (rows > SIZE_MAX / 2) return CSVI_OUT_OF_MEMORY;
+    size_t capacity = 1;
+    while (capacity < rows * 2) {
+        if (capacity > SIZE_MAX / 2) return CSVI_OUT_OF_MEMORY;
+        capacity *= 2;
+    }
+    if (capacity > SIZE_MAX / sizeof(size_t)) return CSVI_OUT_OF_MEMORY;
+    size_t *slots = calloc(capacity, sizeof *slots);
+    if (!slots) return CSVI_OUT_OF_MEMORY;
+    for (size_t row = 0; row < rows; ++row) {
+        size_t slot = (size_t)row_hash(table, row) & (capacity - 1);
+        while (slots[slot] && !rows_equal(table, row, slots[slot] - 1))
+            slot = (slot + 1) & (capacity - 1);
+        if (slots[slot]) {
+            ++summary->duplicate_row_count;
+            if (flags) flags[row] = 1;
+        } else slots[slot] = row + 1;
+    }
+    free(slots);
+    return CSVI_OK;
+}
+
+static CsviStatus analyze(const CsviTable *table, CsviSummary *summary,
+                       CsviColumnAnalysis *columns, size_t capacity, unsigned char *flags)
 {
     if (table == NULL || summary == NULL) return CSVI_INVALID_ARGUMENT;
     size_t rows = table->row_count, cols = table->column_count;
@@ -89,7 +131,7 @@ CsviStatus csvi_analyze(const CsviTable *table, CsviSummary *summary,
             if (csvi_is_missing(cell)) { ++out->missing_count; continue; }
             if (!out->has_statistics) continue;
             double value;
-            if (!parse_number(cell, type, &value)) { ++out->invalid_count; continue; }
+            if (!csvi_parse_number(cell, type, &value)) { ++out->invalid_count; continue; }
             CsviStatistics *stats = &out->statistics;
             if (!stats->has_values) {
                 stats->min = stats->max = value;
@@ -107,18 +149,19 @@ CsviStatus csvi_analyze(const CsviTable *table, CsviSummary *summary,
         out->statistics.mean = (double)mean;
         if (rows > 0) out->missing_ratio = (double)out->missing_count / (double)rows;
     }
-    for (size_t r = 0; r < rows; ++r) {
-        for (size_t previous = 0; previous < r; ++previous) {
-            if (rows_equal(table, r, previous)) {
-                ++summary->duplicate_row_count;
-                break;
-            }
-        }
-    }
+    CsviStatus duplicate_status = duplicates(table, summary, flags);
+    if (duplicate_status != CSVI_OK) return duplicate_status;
     summary->issue_count += summary->duplicate_row_count > 0;
     if (rows > 0)
         summary->duplicate_row_ratio = (double)summary->duplicate_row_count / (double)rows;
     return CSVI_OK;
+}
+
+
+CsviStatus csvi_analyze(const CsviTable *table, CsviSummary *summary,
+                       CsviColumnAnalysis *columns, size_t capacity)
+{
+    return analyze(table, summary, columns, capacity, NULL);
 }
 
 
@@ -133,13 +176,6 @@ void csvi_report_free(CsviReport *report)
     *report = (CsviReport){0};
 }
 
-static bool duplicate(const CsviTable *table, size_t row)
-{
-    for (size_t p = 0; p < row; ++p)
-        if (rows_equal(table, row, p)) return true;
-    return false;
-}
-
 CsviStatus csvi_build_report(const CsviTable *table, CsviReport *report)
 {
     if (!table || !report) return CSVI_INVALID_ARGUMENT;
@@ -150,11 +186,13 @@ CsviStatus csvi_build_report(const CsviTable *table, CsviReport *report)
         report->columns = calloc(table->column_count, sizeof *report->columns);
         if (!report->columns) return CSVI_OUT_OF_MEMORY;
     }
-    CsviStatus status = csvi_analyze(table, &report->summary, report->columns,
-                                     table->column_count);
-    if (status != CSVI_OK) { csvi_report_free(report); return status; }
+    unsigned char *flags = table->row_count ? calloc(table->row_count, 1) : NULL;
+    if (table->row_count && !flags) { csvi_report_free(report); return CSVI_OUT_OF_MEMORY; }
+    CsviStatus status = analyze(table, &report->summary, report->columns,
+                                table->column_count, flags);
+    if (status != CSVI_OK) { free(flags); csvi_report_free(report); return status; }
     size_t n = report->summary.issue_count;
-    if (!n) return CSVI_OK;
+    if (!n) { free(flags); return CSVI_OK; }
     if (n > SIZE_MAX / sizeof(CsviIssue)) goto oom;
     report->issues = calloc(n, sizeof *report->issues);
     if (!report->issues) goto oom;
@@ -178,19 +216,21 @@ CsviStatus csvi_build_report(const CsviTable *table, CsviReport *report)
         size_t found = 0;
         for (size_t r = 0; r < table->row_count; ++r) {
             bool matches;
-            if (issue->type == CSVI_DUPLICATE_ROW) matches = duplicate(table, r);
+            if (issue->type == CSVI_DUPLICATE_ROW) matches = flags[r] != 0;
             else {
                 const char *cell = table->cells[r * table->column_count + issue->column_index];
                 bool missing = csvi_is_missing(cell);
                 double value;
                 matches = issue->type == CSVI_MISSING_VALUE ? missing :
-                    !missing && !parse_number(cell, table->types[issue->column_index], &value);
+                    !missing && !csvi_parse_number(cell, table->types[issue->column_index], &value);
             }
             if (matches) issue->row_indices[found++] = r;
         }
     }
+    free(flags);
     return CSVI_OK;
 oom:
+    free(flags);
     csvi_report_free(report);
     return CSVI_OUT_OF_MEMORY;
 }
