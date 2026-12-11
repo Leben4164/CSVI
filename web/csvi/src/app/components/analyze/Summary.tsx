@@ -1,54 +1,135 @@
+'use client'
 
-import { Rows3, Columns3, StickyNotes, FileExclamationPoint } from "lucide-react"
-import style from '../../analyze/analyze.module.css'
-import Blank from "../blank"
+import { Typography } from 'antd'
+import { Rows3, Columns3, StickyNotes, FileExclamationPoint } from 'lucide-react'
 
-export default function Summary(props: Summary) {
+const { Title, Text } = Typography
 
-
+export default function Summary({
+  row_count,
+  column_count,
+  duplicate_row_count,
+  duplicate_row_ratio,
+  issue_count,
+}: {
+  row_count: number
+  column_count: number
+  duplicate_row_count: number
+  duplicate_row_ratio: number
+  issue_count: number
+}) {
   return (
-    <div>
-      <h1 style={{ display: 'flex', justifyContent: 'center' }}>Summary</h1>
-      <Blank />
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center'
-      }}>
-        <div id="rows" className={style.summaryBox}>
-          <div className={style.iconTitle}>
-            <Rows3 size={50} />
-            <p id="summary-title">Rows</p>
+    <div
+      style={{
+        maxWidth: '90%',
+        margin: '20px auto',
+        padding: '20px',
+        backgroundColor: '#fafafa',
+        borderRadius: '8px',
+        border: '1px solid #f0f0f0',
+      }}
+    >
+      <div style={{ fontSize: '18px', fontWeight: 'bold', textAlign: 'center', marginBottom: '20px' }}>
+        Data Summary
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
+        <div
+          style={{
+            flex: '1 1 220px',
+            textAlign: 'center',
+            padding: '20px',
+            backgroundColor: '#fff',
+            borderRadius: '8px',
+            border: '1px solid #e8e8e8',
+            cursor: 'pointer',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginBottom: '8px' }}>
+            <Rows3 size={32} style={{ color: '#1677ff' }} />
+            <Title level={5} style={{ margin: 0, fontSize: '16px' }}>Rows</Title>
           </div>
-          <Blank />
-          <p id="row-count" className={style.count}>{props.row_count}</p>
+          <Text type="secondary" style={{ fontSize: '12px', margin: '8px 0 0' }}>
+            Total rows
+          </Text>
+          <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#1677ff', marginTop: '8px' }}>
+            {row_count.toLocaleString()}
+          </div>
         </div>
-        <Blank />
-        <div id="columns" className={style.summaryBox}>
-          <div className={style.iconTitle}>
-            <Columns3 size={50} />
-            <p id="summary-title">Columns</p>
-          </div>
-          <Blank />
-          <p id="column-count" className={style.count}>{props.column_count}</p>
-        </div>
-        <Blank />
-        <div id="dupe-rows" className={style.summaryBox}>
-          <div className={style.iconTitle}>
-            <StickyNotes size={50} />
-            <p id="summary-title">Duplicate<br></br>Rows</p>
-          </div>
-          <Blank />
-          <p id="dupe-rows-num" className={style.count}>{props.duplicate_row_count} ({props.duplicate_row_ratio}%)</p>
-        </div>
-        <Blank />
-        <div id="issues" className={style.summaryBox}>
-          <div className={style.iconTitle}>
-            <FileExclamationPoint size={50} />
-            <p id="summary-title">Issues</p>
-          </div>
-          <Blank />
-          <p id="issue-count" className={style.count}>{props.issue_count}</p>
 
+        <div
+          style={{
+            flex: '1 1 220px',
+            textAlign: 'center',
+            padding: '20px',
+            backgroundColor: '#fff',
+            borderRadius: '8px',
+            border: '1px solid #e8e8e8',
+            cursor: 'pointer',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginBottom: '8px' }}>
+            <Columns3 size={32} style={{ color: '#1677ff' }} />
+            <Title level={5} style={{ margin: 0, fontSize: '16px' }}>Columns</Title>
+          </div>
+          <Text type="secondary" style={{ fontSize: '12px', margin: '8px 0 0' }}>
+            Total columns
+          </Text>
+          <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#1677ff', marginTop: '8px' }}>
+            {column_count.toLocaleString()}
+          </div>
+        </div>
+
+        <div
+          style={{
+            flex: '1 1 220px',
+            textAlign: 'center',
+            padding: '20px',
+            backgroundColor: '#fff',
+            borderRadius: '8px',
+            border: '1px solid #e8e8e8',
+            cursor: 'pointer',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginBottom: '8px' }}>
+            <StickyNotes size={32} style={{ color: '#faad14' }} />
+            <Title level={5} style={{ margin: 0, fontSize: '16px' }}>Duplicate Rows</Title>
+          </div>
+          <Text type="secondary" style={{ fontSize: '12px', margin: '8px 0 0' }}>
+            Duplicate rows
+          </Text>
+          <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#faad14', marginTop: '8px' }}>
+            {duplicate_row_count.toLocaleString()}
+          </div>
+          <Text style={{ fontSize: '14px', color: '#666' }}>
+            ({duplicate_row_ratio}%) of total
+          </Text>
+        </div>
+
+        <div
+          style={{
+            flex: '1 1 220px',
+            textAlign: 'center',
+            padding: '20px',
+            backgroundColor: '#fff',
+            borderRadius: '8px',
+            border: '1px solid #e8e8e8',
+            cursor: 'pointer',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginBottom: '8px' }}>
+            <FileExclamationPoint size={32} style={{ color: '#ff4d4f' }} />
+            <Title level={5} style={{ margin: 0, fontSize: '16px' }}>Issues</Title>
+          </div>
+          <Text type="secondary" style={{ fontSize: '12px', margin: '8px 0 0' }}>
+            Total issues
+          </Text>
+          <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#ff4d4f', marginTop: '8px' }}>
+            {issue_count.toLocaleString()}
+          </div>
         </div>
       </div>
     </div>

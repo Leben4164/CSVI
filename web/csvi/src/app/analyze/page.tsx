@@ -2,10 +2,8 @@
 import { Suspense } from "react"
 import Columns from "../components/analyze/Columns"
 import Summary from "../components/analyze/Summary"
+import Issues from "../components/analyze/Issues"
 import Blank from "../components/blank"
-
-
-
 
 export default function Analyze() {
   //개발 편의를 위한 임시 주석 처리
@@ -66,7 +64,7 @@ export default function Analyze() {
         "column_name": "age", //컬럼 이름
         "count": 10, //이슈가 확인된 셀 개수
         "row_indices": [3, 7, 12, 18, 25, 31, 42, 56, 78, 91], //이슈가 확인된 셀 위치
-        "message": "The {컬럼 이름} column contains {이슈가 확인된 셀 개수} {이슈 유형에 해당하는 단어}."
+        "message": "{컬럼 이름}컬럼이 {이슈가 확인된 셀 개수}개의 {이슈 유형에 해당하는 단어}에 해당하는 수치를 가지고 있습니다."
       },
       {
         "type": "invalid_value",
@@ -75,7 +73,7 @@ export default function Analyze() {
         "column_name": "age",
         "count": 1,
         "row_indices": [15],
-        "message": "The age column contains a value that does not match its inferred data type."
+        "message": "{컬럼 이름}컬럼이 {이슈가 확인된 셀 개수}개의 {이슈 유형에 해당하는 단어}에 해당하는 수치를 가지고 있습니다."
       }
     ],
 
@@ -85,15 +83,16 @@ export default function Analyze() {
   return (
     <div>
       <Blank />
-      <Summary
-        row_count={data.summary.row_count}
-        column_count={data.summary.column_count}
-        duplicate_row_count={data.summary.duplicate_row_count}
-        duplicate_row_ratio={data.summary.duplicate_row_ratio}
-        issue_count={data.summary.issue_count}
-      />
       <Suspense fallback={<div></div>}>
+        <Summary
+          row_count={data.summary.row_count}
+          column_count={data.summary.column_count}
+          duplicate_row_count={data.summary.duplicate_row_count}
+          duplicate_row_ratio={data.summary.duplicate_row_ratio}
+          issue_count={data.summary.issue_count}
+        />
         <Columns data={data.columns} />
+        <Issues issues={data.issues} />
       </Suspense>
 
 

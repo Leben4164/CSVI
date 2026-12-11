@@ -12,3 +12,9 @@
 .count {
   font-size: 40;
 }
+
+.issuesContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
