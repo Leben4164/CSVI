@@ -39,6 +39,7 @@ type Issues = {
   type: IssueType
   severity: Severity
   column_index: number
+  column_name: string
   count: number
   row_indices: Array<number>
   message: string
