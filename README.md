@@ -311,7 +311,23 @@ JSON 출력 예시:
 
 `CSVI_ENGINE_PATH` : 분석 엔진의 절대 경로 (기본값: `../../engine/build/csvi`)
 
----
+Windows 에서 엔진 경로를 설정하려면:
+
+```powershell
+# 프로젝트 루트 기준 상대 경로
+$env:CSVI_ENGINE_PATH="..\engine\build\csvi"
+
+# 또는 절대 경로
+$env:CSVI_ENGINE_PATH="D:\Leben\Documents\CSVI\engine\build\csvi"
+```
+
+Linux/macOS:
+
+```bash
+export CSVI_ENGINE_PATH="..\engine\build\csvi"
+# 또는 절대 경로
+export CSVI_ENGINE_PATH="/path/to/engine/build/csvi"
+```
 
 ## 8. 입력 사양 (Input Specifications)
 

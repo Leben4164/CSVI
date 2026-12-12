@@ -15,7 +15,7 @@ export default function Summary({
   row_count: number
   column_count: number
   duplicate_row_count: number
-  duplicate_row_ratio: number
+  duplicate_row_ratio: number | null
   issue_count: number
 }) {
   return (
@@ -104,7 +104,7 @@ export default function Summary({
             {duplicate_row_count.toLocaleString()}
           </div>
           <Text style={{ fontSize: '14px', color: '#666' }}>
-            ({duplicate_row_ratio}%) of total
+            {duplicate_row_ratio !== null ? `${(duplicate_row_ratio * 100).toFixed(2)}%` : 'N/A'} of total
           </Text>
         </div>
 

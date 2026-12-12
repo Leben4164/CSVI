@@ -7,7 +7,7 @@ import Blank from "./components/blank";
 export default function Home() {
   return (
     <div>
-      <main style={{ textAlign: "center" }}>
+      <div style={{ display: 'flex', flexDirection: "column", alignItems: "center", marginTop: "50px" }}>
         <p> </p>
         <p> </p>
         <Image
@@ -23,7 +23,7 @@ export default function Home() {
         <Suspense fallback={<div></div>}>
           <CSVInput />
         </Suspense>
-      </main>
+      </div>
     </div>
   );
 }

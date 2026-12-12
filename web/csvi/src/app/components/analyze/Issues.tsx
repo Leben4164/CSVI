@@ -7,8 +7,8 @@ const { Text } = Typography
 type Issue = {
   type: 'missing_value' | 'invalid_value' | 'duplicate_row' | 'outlier'
   severity: 'warning' | 'error' | 'info'
-  column_index: number
-  column_name: string
+  column_index: number | null
+  column_name: string | null
   count: number
   row_indices: Array<number>
   message: string
@@ -138,7 +138,7 @@ export default function Issues({ issues }: Data) {
                         type="secondary"
                         style={{ fontSize: '11px', color: '#999' }}
                       >
-                        컬럼: {issue.column_name} (인덱스: {issue.column_index})
+                        {issue.column_name !== null ? `컬럼: ${issue.column_name}` : `컬럼: 인덱스 ${issue.column_index}`}
                       </Text>
                       <Badge
                         color={config.color === '#faad14' ? 'orange' : config.color === '#ff4d4f' ? 'red' : 'blue'}

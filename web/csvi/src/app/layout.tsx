@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-<<<<<<< HEAD
-=======
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
->>>>>>> web-dev
 import "./globals.css";
 
 export const metadata: Metadata = {

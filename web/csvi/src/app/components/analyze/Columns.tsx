@@ -6,7 +6,16 @@ import type { ColumnsType } from 'antd/es/table/interface'
 
 const { Text } = Typography
 
-export default function Columns({ data }: { data: Array<any> }) {
+type AnalysisColumn = {
+  index: number
+  name: string
+  data_type: string
+  missing_count: number
+  missing_ratio: number | null
+  statistics: { count: number; mean: number | null; min: number | null; max: number | null } | null
+}
+
+export default function Columns({ data }: { data: Array<AnalysisColumn> }) {
   const columns: ColumnsType = [
     {
       title: 'Index',
@@ -67,7 +76,8 @@ export default function Columns({ data }: { data: Array<any> }) {
       key: 'count',
       width: 80,
       align: 'center',
-      render: (count: number) => count.toLocaleString(),
+      render: (count: number | null | undefined) =>
+        count !== null && count !== undefined ? count.toLocaleString() : '-',
     },
     {
       title: 'Average',
@@ -75,9 +85,9 @@ export default function Columns({ data }: { data: Array<any> }) {
       key: 'mean',
       width: 100,
       align: 'center',
-      render: (mean: string) => (
+      render: (mean: string | number | null | undefined) => (
         <Text type="secondary" style={{ fontSize: '12px' }}>
-          {mean}
+          {mean !== null && mean !== undefined ? mean : ''}
         </Text>
       ),
     },
@@ -87,9 +97,9 @@ export default function Columns({ data }: { data: Array<any> }) {
       key: 'min',
       width: 80,
       align: 'center',
-      render: (min: string) => (
+      render: (min: string | number | null | undefined) => (
         <Text type="secondary" style={{ fontSize: '12px' }}>
-          {min}
+          {min !== null && min !== undefined ? min : ''}
         </Text>
       ),
     },
@@ -99,9 +109,9 @@ export default function Columns({ data }: { data: Array<any> }) {
       key: 'max',
       width: 80,
       align: 'center',
-      render: (max: string) => (
+      render: (max: string | number | null | undefined) => (
         <Text type="secondary" style={{ fontSize: '12px' }}>
-          {max}
+          {max !== null && max !== undefined ? max : ''}
         </Text>
       ),
     },
@@ -109,17 +119,22 @@ export default function Columns({ data }: { data: Array<any> }) {
 
   const dataSource: Array<any> = []
   data.forEach((column: any) => {
+    const stats = column.statistics
+    const missingRatioText = column.missing_ratio !== null
+      ? `${column.missing_ratio.toFixed(2)}%`
+      : 'N/A'
+
     dataSource.push({
       key: column.index,
       index: column.index,
       name: column.name,
       data_type: column.data_type,
-      missing: `${column.missing_count} (${column.missing_ratio}%)`,
-      statistics: column.statistics,
-      count: column.statistics.count,
-      mean: column.statistics.mean,
-      min: column.statistics.min,
-      max: column.statistics.max,
+      missing: `${column.missing_count} (${missingRatioText})`,
+      statistics: stats,
+      count: stats?.count ?? 0,
+      mean: stats?.mean ?? null,
+      min: stats?.min ?? null,
+      max: stats?.max ?? null,
     })
   })
 

@@ -22,6 +22,8 @@ function object(value: unknown): value is Record<string, unknown> {
 const count = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 const numeric = (v: unknown) => v === null || (typeof v === "number" && Number.isFinite(v));
 const ratio = (v: unknown) => v === null || (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1);
+// nullable number: number | null 을 허용하는 유틸 함수
+const nullableNumber = (v: unknown) => v === null || typeof v === "number" && Number.isFinite(v);
 
 // 실행 파일이 잘못 지정되거나 구버전일 때 UI로 불완전한 결과를 보내지 않습니다.
 function validResult(value: unknown): value is AnalysisResult | AnalysisError {
@@ -29,9 +31,9 @@ function validResult(value: unknown): value is AnalysisResult | AnalysisError {
   if (value.status === "error") return object(value.error) && typeof value.error.code === "string" && typeof value.error.message === "string";
   if (value.status !== "success" || value.error !== null || !object(value.summary)) return false;
   const s = value.summary;
-  if (!count(s.row_count) || !count(s.column_count) || !count(s.duplicate_row_count) || !count(s.issue_count) || !ratio(s.duplicate_row_ratio) || s.column_count !== value.columns.length || s.issue_count !== value.issues.length) return false;
+  if (!count(s.row_count) || !count(s.column_count) || !count(s.duplicate_row_count) || !count(s.issue_count) || !nullableNumber(s.duplicate_row_ratio) || s.column_count !== value.columns.length || s.issue_count !== value.issues.length) return false;
   return value.columns.every((c: unknown, i) => object(c) && c.index === i && typeof c.name === "string" &&
-    ["unknown", "string", "integer", "float"].includes(String(c.data_type)) && count(c.missing_count) && ratio(c.missing_ratio) &&
+    ["unknown", "string", "integer", "float"].includes(String(c.data_type)) && count(c.missing_count) && nullableNumber(c.missing_ratio) &&
     (c.statistics === null || (object(c.statistics) && count(c.statistics.count) && numeric(c.statistics.mean) && numeric(c.statistics.min) && numeric(c.statistics.max)))) &&
     value.issues.every((issue: unknown) => object(issue) && ["missing_value", "invalid_value", "duplicate_row"].includes(String(issue.type)) &&
       ["warning", "error"].includes(String(issue.severity)) && (issue.column_index === null || (count(issue.column_index) && issue.column_index < (s.column_count as number))) &&
