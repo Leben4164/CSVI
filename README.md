@@ -203,6 +203,26 @@ make -C engine sanitize    # AddressSanitizer + UBSan
 
 빌드 결과물: `engine/build/csvi`
 
+### 엔진 경로 설정
+
+웹 애플리케이션은 다음 순서로 엔진 경로를 찾습니다:
+
+1. `options.enginePath` 파라미터 (가장 우선)
+2. 환경 변수 `CSVI_ENGINE_PATH`
+3. 기본값: `../../engine/build/csvi` (프로젝트 루트 기준)
+
+Windows 에서 엔진 경로를 설정하려면:
+
+```powershell
+$env:CSVI_ENGINE_PATH="D:/Leben/Documents/CSVI/engine/build/csvi"
+```
+
+Linux/macOS:
+
+```bash
+export CSVI_ENGINE_PATH="/path/to/engine/build/csvi"
+```
+
 #### 웹 애플리케이션 빌드
 
 ```bash

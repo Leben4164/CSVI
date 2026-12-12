@@ -137,3 +137,19 @@ CLI는 분석 메모리 오류를 `OUT_OF_MEMORY`, 입력 오류를 `INVALID_CSV
 - macOS/Clang에서 검증했습니다. Linux/Windows에서는 별도 빌드·검증이 필요합니다.
 - outlier 탐지 및 값 분포 히스토그램은 구현 범위에 포함되지 않습니다.
 - JSON 논의: https://github.com/Leben4164/CSVI/issues/1
+
+## 웹 애플리케이션과의 통합
+
+웹 애플리케이션 (`web/csvi/`) 은 엔진을 다음 기본 경로를 사용합니다:
+
+```
+../../engine/build/csvi
+```
+
+환경 변수 `CSVI_ENGINE_PATH` 를 설정하여 엔진 경로를 변경할 수 있습니다:
+
+```bash
+export CSVI_ENGINE_PATH=/path/to/csvi
+# Windows PowerShell
+$env:CSVI_ENGINE_PATH="/path/to/csvi"
+```
