@@ -1,6 +1,7 @@
 # CSVI (CSV Visualizer)
 
 **CSV vIsualizer** — 가벼운 CSV 데이터 프로파일링 및 품질 분석 도구
+<center><img src="https://github.com/Leben4164/CSVI/blob/main/web/csvi/assets/logo.png?raw=true" width="400" height="300"></center>
 
 CSVI 는 CSV 파일을 업로드하면 데이터의 구조와 품질을 자동으로 분석하고, 그 결과를 시각적으로 확인할 수 있도록 돕는 오픈소스 데이터 프로파일링 도구입니다.
 
